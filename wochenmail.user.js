@@ -61,6 +61,22 @@
             tel: '01/79580-1774',
             tellink: '+431795801774',
             permission: 'SAN2',
+            ambulance: true,
+            signedFor: 'Ambulanzdienstführung',
+            width: 760,
+        },
+        // ENTWURF: AMB nur mit Notarzt-Positionen
+        ambna: {
+            label: 'AMB-NA',
+            // Kontakt noch offen, bis dahin Platzhalter in der Mail
+            email: '',
+            tel: '',
+            tellink: '',
+            permission: 'Notärzt*in',
+            onlyPermission: true,
+            signedFor: 'Notarztdienstführung',
+            ambulance: true,
+            positions: ['NA'],
             width: 760,
         },
     };
@@ -433,7 +449,8 @@
      * Abweichend davon nur Tage im Zeitraum, und Wünsche zählen wie bei KTW/NFR
      * als besetzt.
      */
-    async function loadAmbulances(startYmd, endYmd, onProgress) {
+    async function loadAmbulances(type, startYmd, endYmd, onProgress) {
+        const only = TYPES[type].positions;
         const from = viennaDate(startYmd), to = viennaDate(endYmd);
         const events = await getJson(`/rpt/api/event/mpo/assigned?validFrom=${from.toISOString()}&validTo=${to.toISOString()}`) || [];
 
@@ -465,6 +482,7 @@
             const wished = new Set(preferred.map((p) => p.normUnitOfEventId));
             const open = normUnits
                 .filter((u) => u.baseNormUnit?.type === 'p' && u.shiftAssignment == null && u.subcontractor == null && !wished.has(u.id))
+                .filter((u) => !only || only.includes(u.baseNormUnit.name))
                 .map((u) => ({
                     start: new Date(u.startTime ?? day.startTime),
                     end: new Date(u.endTime ?? day.endTime),
@@ -553,6 +571,9 @@
     const STRIPE = '#eeeeee';
 
     function intro(type, startYmd) {
+        if (type === 'ambna') {
+            return 'In gewohnter Weise möchten wir dich über die offenen Notarzt-Positionen auf Ambulanzen der nächsten Tage informieren.';
+        }
         if (type === 'amb') {
             return 'In gewohnter Weise möchten wir dich über die offenen Positionen auf Ambulanzen der nächsten Tage informieren.';
         }
@@ -677,19 +698,22 @@
             nfr: 'Offene Positionen in der <span style="color:#B70E0C;">Notfallrettung</span>',
             ktw: 'Offene Positionen am <span style="color:#B70E0C;">KTW &amp; N-KTW</span>',
             amb: 'Offene Positionen auf <span style="color:#B70E0C;">Ambulanzen</span>',
+            ambna: 'Offene Notarzt-Positionen auf <span style="color:#B70E0C;">Ambulanzen</span>',
         }[type];
         const columns = type === 'nfr'
             ? [{ label: 'Datum', colspan: 3 }, ...['RKL-1', 'RKL-2', 'RKL-3', 'RKS-1', 'RKS-2', 'RKP-1', 'RKF-1', 'RKI-1'].map((label) => ({ label }))]
             : ['Datum', 'Dienstzeit', 'Fahrzeug', 'Bezirksstelle', 'Lenker*in', 'SAN1', 'SAN2', 'Anmerkung', 'MPO Link'].map((label) => ({ label }));
         // AMB: leaders ist der Name der angemeldeten Person.
-        const signature = type === 'amb'
-            ? `${esc(leaders || 'Vorname Nachname')}<br>im Namen der Ambulanzdienstführung`
+        const signature = config.ambulance
+            ? `${esc(leaders || 'Vorname Nachname')}<br>im Namen der ${config.signedFor}`
             : leaders.length
                 ? leaders.slice(0, 2).map((e) => esc(`${e.firstName} ${e.lastName}`)).join(' &amp; ')
                 : 'Dienstführende*r 1 &amp; Dienstführende*r 2';
         const spacer = (height) => `<tr><td valign="top" height="${height}" style="height:${height}px;">&nbsp;</td></tr>`;
         const grey = 'color:#cccccc;';
-        const body = type === 'amb'
+        const email = config.email ? `<a href="mailto:${config.email}" style="color:#B70E0C;">${config.email}</a>` : '<span style="color:#B70E0C;">[E-Mail-Adresse]</span>';
+        const tel = config.tel ? `<a href="tel:${config.tellink}" style="color:#B70E0C;">${config.tel}</a>` : '<span style="color:#B70E0C;">[Telefonnummer]</span>';
+        const body = config.ambulance
             ? `<div style="margin:30px 0;">${ambBlocks(days)}</div>`
             : `<table class="duties" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:30px 0;width:100%;">
 <thead>${headerRow(columns)}</thead>
@@ -707,11 +731,11 @@ ${spacer(15)}
 <tr><td>
 ${body}
 </td></tr>
-<tr><td><p style="${TEXT}">Für Änderungen, Splittings, Dienstzeitenanpassungen, uvm. zu bestehenden Diensten kannst du uns natürlich jederzeit via Email unter <a href="mailto:${config.email}" style="color:#B70E0C;">${config.email}</a> oder per Telefon unter <a href="tel:${config.tellink}" style="color:#B70E0C;">${config.tel}</a> kontaktieren.<br>Wir wünschen eine schöne Woche!</p></td></tr>
+<tr><td><p style="${TEXT}">Für Änderungen, Splittings, Dienstzeitenanpassungen, uvm. zu bestehenden Diensten kannst du uns natürlich jederzeit via Email unter ${email} oder per Telefon unter ${tel} kontaktieren.<br>Wir wünschen eine schöne Woche!</p></td></tr>
 ${spacer(15)}
 <tr><td><p style="${TEXT}">Liebe Grüße,<br><span style="color:#222222;">${signature}</span></p></td></tr>
 ${spacer(65)}
-<tr><td><p style="${FONT}${grey}text-align:left;font-size:12px;font-weight:normal;line-height:20px;margin:0;">Du erhältst diese E-Mail weil du Mitglied im Roten Kreuz Landesverband Wien mit Status <b style="${grey}">AKTIV</b> oder <b style="${grey}">ZBV</b> mit der Berechtigung <b style="${grey}">${config.permission}</b> oder höher bist.</p></td></tr>
+<tr><td><p style="${FONT}${grey}text-align:left;font-size:12px;font-weight:normal;line-height:20px;margin:0;">Du erhältst diese E-Mail weil du Mitglied im Roten Kreuz Landesverband Wien mit Status <b style="${grey}">AKTIV</b> oder <b style="${grey}">ZBV</b> mit der Berechtigung <b style="${grey}">${config.permission}</b>${config.onlyPermission ? '' : ' oder höher'} bist.</p></td></tr>
 </tbody>
 </table>`;
     }
@@ -766,7 +790,7 @@ ${spacer(65)}
 <div class="wm-dialog" role="dialog" aria-label="Wochenmail">
   <div class="wm-head"><h3>Wochenmail</h3><button type="button" class="wm-close" title="Schließen">×</button></div>
   <form class="wm-form">
-    <label>Bereich<select name="type"><option value="ktw">KTW &amp; N-KTW</option><option value="nfr">Notfallrettung</option><option value="amb">Ambulanzen</option></select></label>
+    <label>Bereich<select name="type"><option value="ktw">KTW &amp; N-KTW</option><option value="nfr">Notfallrettung</option><option value="amb">Ambulanzen</option><option value="ambna">Ambulanzen – Notärzt*innen</option></select></label>
     <label>Von<input type="date" name="start" required value="${tomorrow}"></label>
     <label>Bis<input type="date" name="end" required value="${addDays(tomorrow, 8)}"></label>
     <button type="submit" class="wm-btn">Erstellen</button>
@@ -825,11 +849,11 @@ ${spacer(65)}
                     if (error instanceof SessionExpired) throw error;
                     return empty;
                 };
-                const [data, leaders] = type === 'amb'
-                    ? await Promise.all([loadAmbulances(start, end, progress), loadUserName().catch(fallback(''))])
+                const [data, leaders] = TYPES[type].ambulance
+                    ? await Promise.all([loadAmbulances(type, start, end, progress), loadUserName().catch(fallback(''))])
                     : await Promise.all([loadRoster(type, start, end, progress), loadDutyLeaders(type, start).catch(fallback([]))]);
                 if (current !== run) return;
-                const html = renderMail(type, start, type === 'amb' ? data : formatRoster(type, data), leaders);
+                const html = renderMail(type, start, TYPES[type].ambulance ? data : formatRoster(type, data), leaders);
                 // Vorschau ohne Skripte: sandbox am iframe und eine eigene CSP.
                 frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><title>Wochenmail</title></head><body style="margin:0;background:#ffffff;">${html}</body></html>`;
                 frame.onload = () => {
@@ -852,7 +876,7 @@ ${spacer(65)}
                         return;
                     }
                     copyButton.disabled = false;
-                    const missing = type === 'amb' ? 'Kein Name gefunden' : 'Keine Dienstführung gefunden';
+                    const missing = TYPES[type].ambulance ? 'Kein Name gefunden' : 'Keine Dienstführung gefunden';
                     setStatus(`Fertig.${leaders.length ? '' : ` ${missing}, bitte Unterschrift prüfen.`}`, !leaders.length);
                 };
             } catch (error) {
