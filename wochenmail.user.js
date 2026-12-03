@@ -68,10 +68,12 @@
         // ENTWURF: AMB nur mit Notarzt-Positionen
         ambna: {
             label: 'AMB-NA',
-            // Kontakt noch offen, bis dahin Platzhalter in der Mail
-            email: '',
-            tel: '',
-            tellink: '',
+            // Kein allgemeiner Kontakt: Der Kontaktsatz entfällt.
+            contact: false,
+            // Ohne „Wir wünschen eine schöne Woche!“ (Zeitraum über mehrere Wochen)
+            closing: false,
+            // Vorgabe für Bis: Von + 4 Wochen
+            days: 28,
             permission: 'Notärzt*in',
             onlyPermission: true,
             signedFor: 'Notarztdienstführung',
@@ -570,9 +572,16 @@
     const RED = 'color:#bb0000;';
     const STRIPE = '#eeeeee';
 
-    function intro(type, startYmd) {
+    /** Zeitraum als „04.12. bis 31.12.2026“ (Jahr beim Beginn nur, wenn es wechselt). Bis ist exklusiv. */
+    function period(startYmd, endYmd) {
+        const date = (ymd, year) => { const [y, m, d] = ymd.split('-'); return `${d}.${m}.${year ? y : ''}`; };
+        const last = addDays(endYmd, -1);
+        return `${date(startYmd, startYmd.slice(0, 4) !== last.slice(0, 4))} bis ${date(last, true)}`;
+    }
+
+    function intro(type, startYmd, endYmd) {
         if (type === 'ambna') {
-            return 'In gewohnter Weise möchten wir dich über die offenen Notarzt-Positionen auf Ambulanzen der nächsten Tage informieren.';
+            return `In gewohnter Weise möchten wir dich über die offenen Notarzt-Positionen auf Ambulanzen von ${period(startYmd, endYmd)} informieren.`;
         }
         if (type === 'amb') {
             return 'In gewohnter Weise möchten wir dich über die offenen Positionen auf Ambulanzen der nächsten Tage informieren.';
@@ -692,7 +701,7 @@
         }).join('\n');
     }
 
-    function renderMail(type, startYmd, days, leaders) {
+    function renderMail(type, startYmd, endYmd, days, leaders) {
         const config = TYPES[type];
         const title = {
             nfr: 'Offene Positionen in der <span style="color:#B70E0C;">Notfallrettung</span>',
@@ -711,8 +720,9 @@
                 : 'Dienstführende*r 1 &amp; Dienstführende*r 2';
         const spacer = (height) => `<tr><td valign="top" height="${height}" style="height:${height}px;">&nbsp;</td></tr>`;
         const grey = 'color:#cccccc;';
-        const email = config.email ? `<a href="mailto:${config.email}" style="color:#B70E0C;">${config.email}</a>` : '<span style="color:#B70E0C;">[E-Mail-Adresse]</span>';
-        const tel = config.tel ? `<a href="tel:${config.tellink}" style="color:#B70E0C;">${config.tel}</a>` : '<span style="color:#B70E0C;">[Telefonnummer]</span>';
+        const contact = config.contact === false
+            ? ''
+            : `Für Änderungen, Splittings, Dienstzeitenanpassungen, uvm. zu bestehenden Diensten kannst du uns natürlich jederzeit via Email unter <a href="mailto:${config.email}" style="color:#B70E0C;">${config.email}</a> oder per Telefon unter <a href="tel:${config.tellink}" style="color:#B70E0C;">${config.tel}</a> kontaktieren.<br>`;
         const body = config.ambulance
             ? `<div style="margin:30px 0;">${ambBlocks(days)}</div>`
             : `<table class="duties" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:30px 0;width:100%;">
@@ -727,11 +737,11 @@ ${spacer(35)}
 ${spacer(15)}
 <tr><td><h2 style="${FONT}text-align:left;color:#222222;font-size:19px;font-weight:normal;margin:0;">Liebe Kolleg*innen,</h2></td></tr>
 ${spacer(15)}
-<tr><td><p style="${TEXT}">${esc(intro(type, startYmd))}</p></td></tr>
+<tr><td><p style="${TEXT}">${esc(intro(type, startYmd, endYmd))}</p></td></tr>
 <tr><td>
 ${body}
 </td></tr>
-<tr><td><p style="${TEXT}">Für Änderungen, Splittings, Dienstzeitenanpassungen, uvm. zu bestehenden Diensten kannst du uns natürlich jederzeit via Email unter ${email} oder per Telefon unter ${tel} kontaktieren.<br>Wir wünschen eine schöne Woche!</p></td></tr>
+${contact || config.closing !== false ? `<tr><td><p style="${TEXT}">${contact}${config.closing === false ? '' : 'Wir wünschen eine schöne Woche!'}</p></td></tr>` : ''}
 ${spacer(15)}
 <tr><td><p style="${TEXT}">Liebe Grüße,<br><span style="color:#222222;">${signature}</span></p></td></tr>
 ${spacer(65)}
@@ -790,7 +800,7 @@ ${spacer(65)}
 <div class="wm-dialog" role="dialog" aria-label="Wochenmail">
   <div class="wm-head"><h3>Wochenmail</h3><button type="button" class="wm-close" title="Schließen">×</button></div>
   <form class="wm-form">
-    <label>Bereich<select name="type"><option value="ktw">KTW &amp; N-KTW</option><option value="nfr">Notfallrettung</option><option value="amb">Ambulanzen</option><option value="ambna">Ambulanzen – Notärzt*innen</option></select></label>
+    <label>Bereich<select name="type"><option value="ktw">KTW &amp; N-KTW</option><option value="nfr">Notfallrettung</option><option value="amb">Ambulanzen</option><option value="ambna">Ambulanzen – NA</option></select></label>
     <label>Von<input type="date" name="start" required value="${tomorrow}"></label>
     <label>Bis<input type="date" name="end" required value="${addDays(tomorrow, 8)}"></label>
     <button type="submit" class="wm-btn">Erstellen</button>
@@ -821,6 +831,12 @@ ${spacer(65)}
         overlay.querySelector('.wm-close').addEventListener('click', close);
         overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.style.display !== 'none') close(); });
+
+        // Je Bereich eigene Vorgabe für den Abstand Von–Bis (Standard 8 Tage).
+        form.type.addEventListener('change', () => {
+            gap = TYPES[form.type.value].days ?? 8;
+            if (form.start.value) form.end.value = addDays(form.start.value, gap);
+        });
 
         // Bis wandert mit Von und behält den Abstand.
         form.start.addEventListener('change', () => {
@@ -853,7 +869,7 @@ ${spacer(65)}
                     ? await Promise.all([loadAmbulances(type, start, end, progress), loadUserName().catch(fallback(''))])
                     : await Promise.all([loadRoster(type, start, end, progress), loadDutyLeaders(type, start).catch(fallback([]))]);
                 if (current !== run) return;
-                const html = renderMail(type, start, TYPES[type].ambulance ? data : formatRoster(type, data), leaders);
+                const html = renderMail(type, start, end, TYPES[type].ambulance ? data : formatRoster(type, data), leaders);
                 // Vorschau ohne Skripte: sandbox am iframe und eine eigene CSP.
                 frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><title>Wochenmail</title></head><body style="margin:0;background:#ffffff;">${html}</body></html>`;
                 frame.onload = () => {
