@@ -1,6 +1,6 @@
 # MPO Wochenmail
 
-Tampermonkey-Userscript für das MPO-Portal des WRK (`https://portal.wrk.at/mpo/`), auch im RPT (`https://portal.wrk.at/rpt/`) nutzbar. Es erstellt die Wochenmail mit den offenen Positionen für **KTW & N-KTW**, die **Notfallrettung (NFR)** oder **Ambulanzen (AMB)** direkt im Browser. Die fertige Mail wird in die Zwischenablage kopiert und von Hand in Outlook eingefügt. Das Script verschickt selbst nichts.
+Tampermonkey-Userscript für das MPO-Portal des WRK (`https://portal.wrk.at/mpo/`), auch im RPT (`https://portal.wrk.at/rpt/`) nutzbar. Es erstellt die Wochenmail mit den offenen Positionen für **KTW & N-KTW**, die **Notfallrettung (NFR)**, **Ambulanzen (AMB)** oder nur die Notarzt-Positionen auf Ambulanzen (**AMB-NA**) direkt im Browser. Die fertige Mail wird in die Zwischenablage kopiert und von Hand in Outlook eingefügt. Das Script verschickt selbst nichts.
 
 Das Script nutzt deine angemeldete MPO-Sitzung. Es braucht keine eigenen Zugangsdaten und sieht nur, was du im MPO auch siehst.
 
@@ -64,9 +64,9 @@ Tampermonkey sucht selbst nach neuen Versionen (standardmäßig täglich) und in
 
 1. Im MPO **Dienste → Wochenmail** öffnen (im RPT **Planung → Wochenmail**).
 2. Auswählen:
-   - **Bereich:** KTW & N-KTW, Notfallrettung oder Ambulanzen.
+   - **Bereich:** KTW & N-KTW, Notfallrettung, Ambulanzen oder Ambulanzen – NA.
    - **Von:** erster Tag der Mail, standardmäßig morgen.
-   - **Bis:** erster Tag, der *nicht* mehr dabei ist, standardmäßig Von + 8 Tage. Wird Von geändert, wandert Bis mit und behält den Abstand.
+   - **Bis:** erster Tag, der *nicht* mehr dabei ist, standardmäßig Von + 8 Tage (bei Ambulanzen – NA Von + 4 Wochen). Wird Von geändert, wandert Bis mit und behält den Abstand.
 3. **Erstellen** klicken. Das Laden dauert je nach Zeitraum einige Sekunden, der Fortschritt steht neben dem Button.
 4. Die Vorschau prüfen. Einzelne Zeilen lassen sich mit einem **Doppelklick auf das Datum** entfernen.
 5. **In Zwischenablage kopieren** klicken und in eine neue Outlook-Mail einfügen (`Strg+V`).
@@ -84,6 +84,8 @@ Für KTW und NFR gilt:
 - Unterschrieben wird mit den beiden Dienstführenden aus dem KTW- bzw. NFR-Support-Dienstplan, die am Von-Tag um 18:00 im Dienst sind.
 
 **Ambulanzen:** ein Block pro Ambulanz mit Name, Ambulanznummer, Beschreibung und Bild, darunter alle offenen Positionen der Tage im Zeitraum (je Tag Pflicht vor Optional) mit MPO-Link. Die Spalte Unterabschnitt erscheint nur bei Ambulanzen mit Unterabschnitten. Unterschrieben wird mit deinem Namen „im Namen der Ambulanzdienstführung“. Ob Outlook die Bilder beim Einfügen übernimmt, bitte prüfen, sonst von Hand einfügen.
+
+**Ambulanzen – NA:** wie Ambulanzen, aber nur Notarzt-Positionen (`NA`) und standardmäßig 4 Wochen. Die Einleitung nennt den Zeitraum, Kontaktsatz und „schöne Woche“ entfallen. Unterschrieben wird „im Namen der Notarztdienstführung“.
 
 In allen Bereichen zählt ein Dienstwunsch bereits als besetzt.
 

@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         MPO Wochenmail
 // @namespace    https://portal.wrk.at/wrkdpl
-// @version      1.4.2
-// @description  Wochenmail mit den offenen KTW-, NFR- und Ambulanz-Positionen direkt im MPO oder RPT erstellen und nach Outlook kopieren.
+// @version      1.5.0
+// @description  Wochenmail mit den offenen KTW-, NFR-, Ambulanz- und Notarzt-Positionen direkt im MPO oder RPT erstellen und nach Outlook kopieren.
 // @author       Hannes Filip
 // @match        https://portal.wrk.at/mpo
 // @match        https://portal.wrk.at/mpo/*

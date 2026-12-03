@@ -1,9 +1,9 @@
 # Anforderungen: Wochenmail im MPO
 
 - **Gegenstand:** Funktion „Wochenmail“ im MPO (`https://portal.wrk.at/mpo`)
-- **Bereiche:** KTW & N-KTW, Notfallrettung (NFR), Ambulanzen (AMB)
+- **Bereiche:** KTW & N-KTW, Notfallrettung (NFR), Ambulanzen (AMB), Ambulanzen – Notärzt\*innen (AMB-NA)
 - **Zielgruppe:** Entwicklung des MPO, Product Owner, Fachabteilungen (Freigabe)
-- **Referenz:** Funktionierende Umsetzung als Userscript: `wochenmail.user.js` (Version 1.4.0). Texte und Kontaktdaten sind dort noch fest hinterlegt (Vorgaben in Anhang B).
+- **Referenz:** Funktionierende Umsetzung als Userscript: `wochenmail.user.js` (Version 1.5.0). Texte und Kontaktdaten sind dort noch fest hinterlegt (Vorgaben in Anhang B).
 
 ## Inhalt
 
@@ -24,15 +24,15 @@
 
 ### 1.1 Ziel
 
-Die Dienstführungen von KTW, NFR und Ambulanzdienst informieren die Mitarbeiter\*innen regelmäßig per Mail über offene Positionen in den kommenden Tagen („Wochenmail“). Die Mail wird heute von Hand bzw. über ein Userscript aus den Daten des MPO zusammengestellt.
+Die Dienstführungen von KTW, NFR, Ambulanzdienst und Notarztdienst informieren die Mitarbeiter\*innen regelmäßig per Mail über offene Positionen in den kommenden Tagen („Wochenmail“). Die Mail wird heute von Hand bzw. über ein Userscript aus den Daten des MPO zusammengestellt.
 
 Das MPO soll diese Mail selbst erzeugen: Bereich und Zeitraum wählen, Vorschau prüfen und bei Bedarf kürzen, dann formatiert in Outlook übernehmen.
 
 ### 1.2 Aufbau dieses Dokuments
 
-- **Abschnitt 2** gilt für alle drei Bereiche: Aufruf, Bedienung, Mail-Rahmen und gemeinsame Regeln.
+- **Abschnitt 2** gilt für alle Bereiche: Aufruf, Bedienung, Mail-Rahmen und gemeinsame Regeln.
 - **Abschnitt 3** gilt für KTW und NFR gemeinsam: Auswahl der Dienste und die Unterschrift über den Support-Dienstplan.
-- **Abschnitte 4 bis 6** beschreiben je Bereich, welche Positionen in der Mail stehen und wie sie dargestellt werden.
+- **Abschnitte 4 bis 6** beschreiben je Bereich, welche Positionen in der Mail stehen und wie sie dargestellt werden. Die Notarzt-Variante der Ambulanzen steht in Abschnitt 6 (US-AMB5).
 
 Anforderungen sind als User Stories (`US-…`) mit Akzeptanzkriterien (`AK…`) formuliert. Fachregeln, die mehrere Stories betreffen, sind als Regeln (`R-…`) beschrieben und werden in den Akzeptanzkriterien referenziert. Die IDs sind für die Übernahme ins Ticketsystem gedacht.
 
@@ -40,7 +40,7 @@ Anforderungen sind als User Stories (`US-…`) mit Akzeptanzkriterien (`AK…`) 
 
 | Rolle | Beschreibung |
 |---|---|
-| **Dienstführung** | Erstellt die Wochenmail für ihren Bereich (KTW-Support, NFR-Support, Ambulanzdienstführung). |
+| **Dienstführung** | Erstellt die Wochenmail für ihren Bereich (KTW-Support, NFR-Support, Ambulanzdienstführung, Notarztdienstführung). |
 | **Empfänger\*in** | Mitarbeiter\*in, die die Mail bekommt und sich auf offene Positionen meldet. |
 
 ### 1.4 Begriffe
@@ -80,9 +80,9 @@ Anforderungen sind als User Stories (`US-…`) mit Akzeptanzkriterien (`AK…`) 
 
 **Akzeptanzkriterien**
 
-- **AK1:** Auswahl **Bereich** mit den Werten „KTW & N-KTW“, „Notfallrettung“, „Ambulanzen“. Vorgabe: „KTW & N-KTW“.
+- **AK1:** Auswahl **Bereich** mit den Werten „KTW & N-KTW“, „Notfallrettung“, „Ambulanzen“, „Ambulanzen – NA“. Vorgabe: „KTW & N-KTW“.
 - **AK2:** Datumsfeld **Von**. Vorgabe: morgen (Wiener Datum, R-A1).
-- **AK3:** Datumsfeld **Bis** (exklusiv). Vorgabe: Von + 8 Tage.
+- **AK3:** Datumsfeld **Bis** (exklusiv). Vorgabe: Von + 8 Tage, bei „Ambulanzen – NA“ Von + 28 Tage. Beim Wechsel des Bereichs wird Bis auf die Vorgabe des Bereichs gesetzt.
 - **AK4:** Wird Von geändert, verschiebt sich Bis so, dass der Abstand zwischen Von und Bis gleich bleibt. Ändert die Dienstführung Bis selbst, gilt ab dann dieser neue Abstand.
 - **AK5:** Liegt Bis nicht nach Von (oder fehlt ein Datum), wird nichts erstellt und die Meldung „„Bis“ muss nach „Von“ liegen.“ angezeigt.
 
@@ -143,7 +143,7 @@ Anforderungen sind als User Stories (`US-…`) mit Akzeptanzkriterien (`AK…`) 
 
   Die Texte der Punkte 1–3 und 5–7 sind je Bereich pflegbar (US-A7). Vorgaben stehen in Anhang B.
 - **AK2:** Gestaltung: Schrift Dunant (Ersatz Arial, serifenlos), Fließtext Grau `#737373` in 14 px, Akzentfarbe Rot `#B70E0C`, weißer Hintergrund.
-- **AK3:** Feste Breite der Mail: KTW 700 px, NFR 900 px, AMB 760 px, zentriert.
+- **AK3:** Feste Breite der Mail: KTW 700 px, NFR 900 px, AMB und AMB-NA 760 px, zentriert.
 - **AK4:** Tabellen: Kopfzeile grau hinterlegt, fett, 16 px; erste Spalte (Datum) fett und linksbündig, übrige Spalten zentriert; Zeilen abwechselnd weiß und grau (`#eeeeee`).
 - **AK5:** Offene Positionen sind in Rot `#bb0000` hervorgehoben.
 - **AK6:** Jeder **MPO-Link** führt direkt auf den betreffenden Event-Tag und die Position im MPO (`/mpo/rpt/mpoevent/{Event}?day={Event-Tag}&shiftlink={Position}&row={Position}`) und öffnet in einem neuen Fenster.
@@ -160,7 +160,7 @@ Anforderungen sind als User Stories (`US-…`) mit Akzeptanzkriterien (`AK…`) 
 - **AK2:** Texte können Platzhalter nach R-A6 enthalten. Beim Erstellen der Mail werden sie automatisch durch die aktuellen Werte ersetzt.
 - **AK3:** Ohne eigene Pflege gelten die Vorgaben aus Anhang B. Ein gepflegter Text kann auf die Vorgabe zurückgesetzt werden.
 - **AK4:** Beim Speichern werden unbekannte Platzhalter gemeldet und der Text wird nicht gespeichert.
-- **AK5:** Zeilenumbrüche in Texten bleiben in der Mail erhalten.
+- **AK5:** Zeilenumbrüche in Texten bleiben in der Mail erhalten. Ein leerer Text entfällt in der Mail samt Absatz (z. B. der Kontakttext bei AMB-NA).
 - **AK6:** Auszeichnung: Mit `**…**` markierter Text wird hervorgehoben, im Titel in Rot `#B70E0C`, sonst fett. Weitere Formatierung (Schrift, Farben, Größen) ist nicht pflegbar und folgt US-A6.
 - **AK7:** Ist ein Wert leer, den ein Text verwendet (z. B. keine Mail-Adresse hinterlegt), steht an seiner Stelle der Name des Platzhalters in Rot (z. B. „[Mail]“). Die Ansicht weist darauf hin („Kontaktdaten unvollständig, bitte prüfen.“), Kopieren bleibt möglich.
 - **AK8:** Änderungen gelten ab der nächsten erstellten Mail.
@@ -206,6 +206,7 @@ Platzhalter stehen in geschweiften Klammern und werden beim Erstellen der Mail e
 | `{KW}` | ISO-Kalenderwoche von Von | – |
 | `{Von}` | Von als TT.MM.JJJJ | – |
 | `{Bis}` | Letzter Tag der Mail (Tag vor Bis) als TT.MM.JJJJ | – |
+| `{Zeitraum}` | Von bis letzter Tag, z. B. „04.12. bis 31.12.2026“. Das Jahr steht beim Beginn nur, wenn der Zeitraum über einen Jahreswechsel geht („20.12.2026 bis 16.01.2027“). | – |
 | `{Mail}` | Mail-Adresse des Bereichs, als `mailto:`-Link | „[Mail]“ in Rot (US-A7 AK7) |
 | `{Telefon}` | Telefonnummer des Bereichs, als `tel:`-Link | „[Telefon]“ in Rot (US-A7 AK7) |
 | `{Berechtigung}` | Berechtigung des Verteilers, z. B. „SAN2“ | „[Berechtigung]“ in Rot (US-A7 AK7) |
@@ -408,6 +409,20 @@ Für jede Zelle (Tag/Nacht × Rettungsmittel) gilt die erste zutreffende Zeile:
 - **AK3:** Einleitung: AMB-Vorgabe **ohne** Einladungssatz (Anhang B).
 - **AK4:** Kontakt nach Anhang B. Fußzeile mit Berechtigung **SAN2**.
 
+### US-AMB5: Variante Notärzt\*innen (AMB-NA)
+
+> Als **Notarztdienstführung** möchte ich eine eigene Mail mit den offenen Notarzt-Positionen auf Ambulanzen erstellen, damit ich gezielt Notärzt\*innen ansprechen kann.
+
+**Akzeptanzkriterien**
+
+- **AK1:** Bereich „Ambulanzen – NA“. Auswahl, Darstellung und Sortierung wie US-AMB1 bis US-AMB3, aber nur Positionen mit dem Kurznamen `NA` (Notarzt/-ärztin). Andere Positionen, auch „NEF F“ (Fahrer\*in NEF), erscheinen nicht.
+- **AK2:** Optionale NA-Positionen erscheinen wie bei AMB, gekennzeichnet in der Spalte P / O. Die Spalte Funktion bleibt.
+- **AK3:** Vorgabe-Zeitraum 4 Wochen (US-A2 AK3).
+- **AK4:** Einleitung mit konkretem Zeitraum (`{Zeitraum}`, Anhang B), ohne Einladungssatz.
+- **AK5:** Kein Kontakttext und kein Schlusssatz „Wir wünschen eine schöne Woche!“. Es gibt keine allgemeine Mail-Adresse und Telefonnummer, die veröffentlicht werden kann.
+- **AK6:** Unterschrift: Name der angemeldeten Person (`{Name}`), darunter „im Namen der Notarztdienstführung“. Hinweis bei fehlendem Namen wie US-AMB4 AK2.
+- **AK7:** Fußzeile mit Berechtigung **Notärzt\*in**, ohne „oder höher“ (es gibt keine höhere Berechtigung).
+
 ---
 
 ## 7. Nicht im Umfang
@@ -422,7 +437,7 @@ Für jede Zelle (Tag/Nacht × Rettungsmittel) gilt die erste zutreffende Zeile:
 
 Für die Umsetzung im MPO zu klären:
 
-1. **Berechtigung:** Wer darf die Wochenmail erstellen? Heute kann es jede Person, die das MPO nutzt; sie sieht nur Daten nach ihren eigenen Rechten. Vorschlag: eigenes Recht je Bereich (KTW-Support, NFR-Support, Ambulanzdienstführung).
+1. **Berechtigung:** Wer darf die Wochenmail erstellen? Heute kann es jede Person, die das MPO nutzt; sie sieht nur Daten nach ihren eigenen Rechten. Vorschlag: eigenes Recht je Bereich (KTW-Support, NFR-Support, Ambulanzdienstführung, Notarztdienstführung).
 2. **Statuswerte:** Die Bedeutung der verwendeten IDs (Event-Status 0–4, MPO-Status 0–3, Wunsch-Status 0–2) ist in diesem Dokument nur als Zahl angegeben. Die Entwicklung sollte die Klartext-Bezeichnungen ergänzen.
 3. **Event-Tage KTW/NFR:** Die Referenzumsetzung prüft den MPO-Status 0–3 und den Zeitraum nur auf Event-Ebene (mindestens ein Tag), nicht für jeden einzelnen Event-Tag. Bei Ambulanzen wird jeder Tag einzeln geprüft (US-AMB1 AK2). Festlegen, ob KTW/NFR ebenfalls je Tag filtern sollen.
 4. **Feiertage und Sommerferien:** Heute fest berechnet (R-A3, R-A4). Falls das MPO einen Feiertagskalender führt, diesen verwenden.
@@ -461,6 +476,7 @@ Vorgaben für US-A7. Platzhalter nach R-A6, `**…**` markiert Hervorhebungen (U
 | KTW & N-KTW | KTW.Support@w.roteskreuz.at | 01/79580-1776 | SAN2 |
 | Notfallrettung | nfrsupport@w.roteskreuz.at | 01/79580-1775 | SAN1 |
 | Ambulanzen | amb-df@w.roteskreuz.at | 01/79580-1774 | SAN2 |
+| Ambulanzen – NA | – | – | Notärzt\*in |
 
 ### Titel
 
@@ -469,6 +485,7 @@ Vorgaben für US-A7. Platzhalter nach R-A6, `**…**` markiert Hervorhebungen (U
 | KTW & N-KTW | `Offene Positionen am **KTW & N-KTW**` |
 | Notfallrettung | `Offene Positionen in der **Notfallrettung**` |
 | Ambulanzen | `Offene Positionen auf **Ambulanzen**` |
+| Ambulanzen – NA | `Offene Notarzt-Positionen auf **Ambulanzen**` |
 
 ### Anrede (alle Bereiche)
 
@@ -490,10 +507,16 @@ Vorgaben für US-A7. Platzhalter nach R-A6, `**…**` markiert Hervorhebungen (U
 
 > In gewohnter Weise möchten wir dich über die offenen Positionen auf Ambulanzen der nächsten Tage informieren.
 
-### Kontakttext (alle Bereiche)
+**AMB-NA:**
+
+> In gewohnter Weise möchten wir dich über die offenen Notarzt-Positionen auf Ambulanzen von {Zeitraum} informieren.
+
+### Kontakttext (alle Bereiche außer AMB-NA)
 
 > Für Änderungen, Splittings, Dienstzeitenanpassungen, uvm. zu bestehenden Diensten kannst du uns natürlich jederzeit via Email unter {Mail} oder per Telefon unter {Telefon} kontaktieren.
 > Wir wünschen eine schöne Woche!
+
+Bei AMB-NA ist der Kontakttext leer und entfällt samt Schlusssatz (US-AMB5 AK5).
 
 ### Grußformel (alle Bereiche)
 
@@ -505,11 +528,20 @@ Vorgaben für US-A7. Platzhalter nach R-A6, `**…**` markiert Hervorhebungen (U
 |---|---|
 | KTW, NFR | `{Dienstführung}` |
 | AMB | `{Name}`, in der zweiten Zeile „im Namen der Ambulanzdienstführung“ |
+| AMB-NA | `{Name}`, in der zweiten Zeile „im Namen der Notarztdienstführung“ |
 
-### Fußzeile (alle Bereiche)
+### Fußzeile
+
+KTW, NFR, AMB:
 
 ```
 Du erhältst diese E-Mail weil du Mitglied im Roten Kreuz Landesverband Wien mit Status **AKTIV** oder **ZBV** mit der Berechtigung **{Berechtigung}** oder höher bist.
+```
+
+AMB-NA:
+
+```
+Du erhältst diese E-Mail weil du Mitglied im Roten Kreuz Landesverband Wien mit Status **AKTIV** oder **ZBV** mit der Berechtigung **{Berechtigung}** bist.
 ```
 
 ### Meldungen in der Ansicht
@@ -520,7 +552,7 @@ Du erhältst diese E-Mail weil du Mitglied im Roten Kreuz Landesverband Wien mit
 | Fertig. | Mail erstellt |
 | Fertig. Keine offenen Positionen im Zeitraum gefunden. | Keine offene Position (Kopieren gesperrt) |
 | Fertig. Keine Dienstführung gefunden, bitte Unterschrift prüfen. | KTW/NFR ohne ermittelte Unterschrift |
-| Fertig. Kein Name gefunden, bitte Unterschrift prüfen. | AMB ohne Namen |
+| Fertig. Kein Name gefunden, bitte Unterschrift prüfen. | AMB/AMB-NA ohne Namen |
 | „Bis“ muss nach „Von“ liegen. | Ungültiger Zeitraum |
 | Die Portal-Sitzung ist abgelaufen. Bitte die Seite neu laden und anmelden. | Sitzung abgelaufen |
 | Dienstwünsche: HTTP {Status} | Wünsche nicht ladbar, Abbruch |

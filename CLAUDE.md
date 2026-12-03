@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`wochenmail.user.js` is a single-file Tampermonkey userscript for the WRK MPO portal (`https://portal.wrk.at/mpo/*`). It also runs in the RPT (`https://portal.wrk.at/rpt/*`). It builds the weekly mail ("Wochenmail") listing open positions for **KTW & N-KTW**, **Notfallrettung (NFR)** and **Ambulanzen (AMB)**. The result is shown in a dialog and copied by hand into Outlook. Nothing is sent automatically; do not add sending.
+`wochenmail.user.js` is a single-file Tampermonkey userscript for the WRK MPO portal (`https://portal.wrk.at/mpo/*`). It also runs in the RPT (`https://portal.wrk.at/rpt/*`). It builds the weekly mail ("Wochenmail") listing open positions for **KTW & N-KTW**, **Notfallrettung (NFR)**, **Ambulanzen (AMB)** and **Ambulanzen – NA (AMB-NA)**, the emergency-doctor positions on ambulances. The result is shown in a dialog and copied by hand into Outlook. Nothing is sent automatically; do not add sending.
 
 UI text, commit messages and domain terms are German. Never commit secrets (cookies, tokens).
 
@@ -14,7 +14,7 @@ It is a port of `WochenmailController` from the Laravel app `wrkdpl` (https://gi
 
 - Runs inside the logged-in MPO page (`@grant none`) and calls the portal APIs with `fetch` and the browser session. There is no login, token or cookie handling of its own. 401 or a redirect into Keycloak is reported as an expired session.
 - Adds a "Wochenmail" entry by cloning an existing menu `<li>`: in the MPO after "Kalenderabo" in the "Dienste" menu, in the RPT as the last item of the "Planung" menu. A MutationObserver re-adds it, because MPO and RPT are Angular apps that re-render the menu.
-- Dialog: Bereich (ktw/nfr/amb), Von (default tomorrow), Bis (default Von + 8 days, exclusive, moves along with Von). The preview is an `iframe` (`srcdoc`). Double-clicking the date cell removes a row. The copy button writes `text/html` to the clipboard, so all mail styles are inline on purpose: Outlook drops `<style>` blocks.
+- Dialog: Bereich (ktw/nfr/amb/ambna), Von (default tomorrow), Bis (default Von + 8 days, AMB-NA + 28 days via `TYPES.days`, exclusive, moves along with Von; reset to the default when the Bereich changes). The preview is an `iframe` (`srcdoc`). Double-clicking the date cell removes a row. The copy button writes `text/html` to the clipboard, so all mail styles are inline on purpose: Outlook drops `<style>` blocks.
 - All times are handled in `Europe/Vienna` (helpers `vienna()` and `viennaDate()`), independent of the browser's time zone.
 
 ## Portal APIs used
@@ -55,6 +55,11 @@ The full requirements (user stories with acceptance criteria, German) are in `do
   - One block per ambulance (name, ambulance number, description truncated to 500 chars, picture as `<img>` data URI), sorted by first open position. Rows per day: required before optional.
   - Column Unterabschnitt (day name) only for ambulances that have one.
   - Signature: logged-in user "im Namen der Ambulanzdienstführung", no support event. Fixed intro text without the invitation sentence.
+- **AMB-NA** (`ambna`, `TYPES.ambulance` shared with AMB):
+  - Same selection and layout as AMB, but only positions with `baseNormUnit.name` in `positions` (`NA`). "NEF F" is the NEF driver, not a doctor.
+  - Default range 4 weeks. Intro names the range ("von 04.12. bis 31.12.2026", helper `period()`).
+  - No contact sentence and no "Wir wünschen eine schöne Woche!" (`contact: false`, `closing: false`): there is no public contact.
+  - Signature "im Namen der Notarztdienstführung"; footer permission Notärzt*in without "oder höher" (`onlyPermission`).
 - **Support events** are found by their Dienstplanklasse (`division.name`): `RD-KTW-SUPPORT` / `RD-NFR-SUPPORT` (`supportDivision` in `TYPES`), as the event covering the reference time. If none is found, the signature shows a placeholder.
 - **Intro texts** are fixed. NFR uses the ISO week of Von.
 
