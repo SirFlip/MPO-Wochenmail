@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MPO Wochenmail
 // @namespace    https://portal.wrk.at/wrkdpl
-// @version      1.5.0
+// @version      1.6.0
 // @description  Wochenmail mit den offenen KTW-, NFR-, Ambulanz- und Notarzt-Positionen direkt im MPO oder RPT erstellen und nach Outlook kopieren.
 // @author       Hannes Filip
 // @match        https://portal.wrk.at/mpo
@@ -266,6 +266,12 @@
         return results;
     }
 
+    /**
+     * Link auf eine Position im MPO. Nur mit `row` scrollt das MPO hin und markiert
+     * sie, mit zusätzlichem `shiftlink` markiert es nur.
+     */
+    const positionLink = (eventId, dayId, unitId) => `https://portal.wrk.at/mpo/rpt/mpoevent/${eventId}?day=${dayId}&row=${unitId}`;
+
     /** Fahrzeuge mit ihren Positionen je Tag (Y-m-d), wie getRosters() in der App. */
     async function loadRoster(type, startYmd, endYmd, onProgress) {
         const config = TYPES[type];
@@ -306,7 +312,8 @@
                 } else if (vehicles.has(unit.parentId)) {
                     const vehicle = vehicles.get(unit.parentId);
                     vehicle.positions.push(unit);
-                    vehicle.link = `https://portal.wrk.at/mpo/rpt/mpoevent/${event.id}?day=${day.id}&shiftlink=${unit.id}&row=${unit.id}`;
+                    unit.link = positionLink(event.id, day.id, unit.id);
+                    vehicle.link = unit.link;
                     for (const position of vehicle.positions) {
                         const wish = preferred.find((p) => p.normUnitOfEventId === position.id);
                         if (wish) position.shiftAssignment = wish;
@@ -358,14 +365,16 @@
                     open: vehicle.positions
                         .filter((p) => p.baseNormUnit.type !== 'm' && p.shiftAssignment == null)
                         .filter((p) => !FOREIGN_POSITIONS.includes(p.baseNormUnit.name))
-                        .map((p) => p.baseNormUnit.name),
+                        .map((p) => ({ name: p.baseNormUnit.name, link: p.link })),
                     pos: {},
+                    links: {},
                     remark: '',
                 };
                 vehicle.positions.forEach((p, i) => {
                     if (p.baseNormUnit.type === 'p') {
                         shift.pos[i] = p.shiftAssignment;
-                        if (p.description != null) shift.remark = p.description;
+                        shift.links[i] = p.link;
+                        if (p.description?.trim()) shift.remark = p.description.trim();
                     }
                 });
                 // RKL1 Samstag-Tagdienste werden von Hauptberuflichen besetzt
@@ -492,7 +501,7 @@
                     name: u.name,
                     location: u.startLocation?.name ?? '',
                     optional: !!u.optional,
-                    link: `https://portal.wrk.at/mpo/rpt/mpoevent/${event.id}?day=${day.id}&shiftlink=${u.id}&row=${u.id}`,
+                    link: positionLink(event.id, day.id, u.id),
                 }));
             if (!open.length) return;
             if (!ambulances.has(event.id)) {
@@ -600,7 +609,12 @@
         }).join('') + '</tr>';
     }
 
+    // Linktext der offenen Positionen 1 bis 3
+    const KTW_OPEN = { 1: 'SEF offen', 2: 'SAN1 offen', 3: 'SAN2 offen' };
+
     function ktwRows(days) {
+        // Datum und Dienstzeit einzeilig: geschützte Leerzeichen zusätzlich zu nowrap, für Outlook.
+        const oneLine = 'white-space:nowrap;';
         let rows = '';
         for (const [ymd, shifts] of days) {
             const [, m, d] = ymd.split('-');
@@ -613,17 +627,16 @@
                 if (shift.open.length === 0 || shift.open.length >= 3) continue;
                 const person = (i) => shift.pos[i]
                     ? `${esc(fullName(shift.pos[i]))} (${esc(shift.pos[i].employment.employmentNumber)})`
-                    : `<span style="${RED}">Offen</span>`;
+                    : `<a href="${esc(shift.links[i])}" target="_blank" style="${LINK}${RED}">${KTW_OPEN[i]}</a>`;
                 rows += '<tr>'
-                    + `<td style="${TD_FIRST}">${WEEKDAYS_DE_SHORT[weekday(ymd)]} ${d}.${m}</td>`
-                    + `<td style="${TD}">${hm(shift.start)} - ${hm(shift.end)}</td>`
+                    + `<td nowrap style="${TD_FIRST}${oneLine}">${WEEKDAYS_DE_SHORT[weekday(ymd)]}&nbsp;${d}.${m}</td>`
+                    + `<td nowrap style="${TD}${oneLine}">${hm(shift.start)}&nbsp;-&nbsp;${hm(shift.end)}</td>`
                     + `<td style="${TD}">${rkk ? esc(shift.name) : 'KTW'}</td>`
                     + `<td style="${TD}">${esc(shift.location)}</td>`
                     + `<td style="${TD}">${person(1)}</td>`
                     + `<td style="${TD}">${person(2)}</td>`
                     + `<td style="${TD}">${person(3)}</td>`
                     + `<td style="${TD}">${esc(shift.remark)}</td>`
-                    + `<td style="${TD}"><a href="${esc(shift.link)}" target="_blank" style="${LINK}">MPO  Link</a></td>`
                     + '</tr>';
             }
         }
@@ -638,11 +651,11 @@
         if (shift.isDayShift && wd >= 1 && wd <= 5 && !shift.isHoliday) {
             return '✔️';
         }
-        const link = (label) => `<a href="${esc(shift.link)}" target="_blank" style="${LINK}">${label}</a>`;
-        if (shift.open.length === 3) return link('Ganzes Team');
+        const link = (href, label) => `<a href="${esc(href)}" target="_blank" style="${LINK}">${label}</a>`;
+        if (shift.open.length === 3) return link(shift.link, 'Ganzes Team');
         if (shift.open.length === 0) return '✔️';
         const labels = { 'RTW-NAW F': 'Lenker', 'NFR 1': 'NFR1', 'SAN 1': 'NFR2 / SAN1' };
-        const open = shift.open.map((p, j) => link(`<span style="${RED}">${labels[p] ?? esc(p)}${shift.open.length === 2 && j === 0 ? ' &amp;' : ''}</span>`)).join(' ');
+        const open = shift.open.map((p) => link(p.link, `<span style="${RED}">${labels[p.name] ?? esc(p.name)}</span>`)).join(shift.open.length === 2 ? ' &amp; ' : ' ');
         const names = [1, 2, 3].filter((i) => shift.pos[i]).map((i) => esc(fullName(shift.pos[i])));
         return `${open}<br><small>mit ${names.join(', ')}</small>`;
     }
@@ -711,7 +724,7 @@
         }[type];
         const columns = type === 'nfr'
             ? [{ label: 'Datum', colspan: 3 }, ...['RKL-1', 'RKL-2', 'RKL-3', 'RKS-1', 'RKS-2', 'RKP-1', 'RKF-1', 'RKI-1'].map((label) => ({ label }))]
-            : ['Datum', 'Dienstzeit', 'Fahrzeug', 'Bezirksstelle', 'Lenker*in', 'SAN1', 'SAN2', 'Anmerkung', 'MPO Link'].map((label) => ({ label }));
+            : ['Datum', 'Dienstzeit', 'Fahrzeug', 'Bezirksstelle', 'Lenker*in', 'SAN1', 'SAN2', 'Anmerkung'].map((label) => ({ label }));
         // AMB: leaders ist der Name der angemeldeten Person.
         const signature = config.ambulance
             ? `${esc(leaders || 'Vorname Nachname')}<br>im Namen der ${config.signedFor}`
@@ -748,6 +761,15 @@ ${spacer(65)}
 <tr><td><p style="${FONT}${grey}text-align:left;font-size:12px;font-weight:normal;line-height:20px;margin:0;">Du erhältst diese E-Mail weil du Mitglied im Roten Kreuz Landesverband Wien mit Status <b style="${grey}">AKTIV</b> oder <b style="${grey}">ZBV</b> mit der Berechtigung <b style="${grey}">${config.permission}</b>${config.onlyPermission ? '' : ' oder höher'} bist.</p></td></tr>
 </tbody>
 </table>`;
+    }
+
+    /** KTW: Spalte Anmerkung entfernen, wenn keine Zeile eine Anmerkung hat. */
+    function dropEmptyRemarks(doc) {
+        doc.querySelectorAll('table.duties').forEach((table) => {
+            const index = [...table.tHead.rows[0].cells].findIndex((cell) => cell.textContent === 'Anmerkung');
+            if (index === -1 || [...table.tBodies[0].rows].some((row) => row.cells[index].textContent.trim())) return;
+            [...table.rows].forEach((row) => row.deleteCell(index));
+        });
     }
 
     /** Zebrastreifen der Dienst-Tabellen, nach jedem Löschen neu. */
@@ -875,6 +897,7 @@ ${spacer(65)}
                 frame.onload = () => {
                     if (current !== run) return;
                     const doc = frame.contentDocument;
+                    dropEmptyRemarks(doc);
                     stripe(doc);
                     doc.querySelectorAll('table.duties > tbody > tr > td:first-child').forEach((cell) => {
                         cell.addEventListener('dblclick', () => {
@@ -883,6 +906,7 @@ ${spacer(65)}
                             cell.parentElement.remove();
                             // AMB: Ambulanz ohne Zeilen fällt ganz weg.
                             if (!tbody.rows.length) tbody.closest('table.amb')?.remove();
+                            dropEmptyRemarks(doc);
                             stripe(doc);
                         });
                     });

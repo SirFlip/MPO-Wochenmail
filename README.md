@@ -73,7 +73,7 @@ Tampermonkey sucht selbst nach neuen Versionen (standardmäßig täglich) und in
 
 ## Was in der Mail steht
 
-**KTW & N-KTW:** eine Zeile pro Fahrzeug mit 1–2 offenen Positionen. Berücksichtigt werden nur optionale Fahrzeuge. Fahrzeuge ohne RKK mit Dienstbeginn zwischen 05:00 und 12:00 fehlen. RKK-Fahrzeuge erscheinen auch unter der Woche tagsüber.
+**KTW & N-KTW:** eine Zeile pro Fahrzeug mit 1–2 offenen Positionen. Berücksichtigt werden nur optionale Fahrzeuge. Fahrzeuge ohne RKK mit Dienstbeginn zwischen 05:00 und 12:00 fehlen. RKK-Fahrzeuge erscheinen auch unter der Woche tagsüber. Offene Positionen sind als „SEF offen“, „SAN1 offen“ bzw. „SAN2 offen“ direkt verlinkt. Die Spalte Anmerkung erscheint nur, wenn es eine Anmerkung gibt.
 
 **Notfallrettung:** eine Tabelle pro Tag mit den Zeilen Tag und Nacht und den Spalten RKL-1 bis RKI-1. Offene Positionen sind rot und verlinkt, besetzte Dienste haben ein Häkchen.
 

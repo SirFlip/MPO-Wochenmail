@@ -3,7 +3,7 @@
 - **Gegenstand:** Funktion „Wochenmail“ im MPO (`https://portal.wrk.at/mpo`)
 - **Bereiche:** KTW & N-KTW, Notfallrettung (NFR), Ambulanzen (AMB), Ambulanzen – Notärzt\*innen (AMB-NA)
 - **Zielgruppe:** Entwicklung des MPO, Product Owner, Fachabteilungen (Freigabe)
-- **Referenz:** Funktionierende Umsetzung als Userscript: `wochenmail.user.js` (Version 1.5.0). Texte und Kontaktdaten sind dort noch fest hinterlegt (Vorgaben in Anhang B).
+- **Referenz:** Funktionierende Umsetzung als Userscript: `wochenmail.user.js` (Version 1.6.0). Texte und Kontaktdaten sind dort noch fest hinterlegt (Vorgaben in Anhang B).
 
 ## Inhalt
 
@@ -146,7 +146,7 @@ Anforderungen sind als User Stories (`US-…`) mit Akzeptanzkriterien (`AK…`) 
 - **AK3:** Feste Breite der Mail: KTW 700 px, NFR 900 px, AMB und AMB-NA 760 px, zentriert.
 - **AK4:** Tabellen: Kopfzeile grau hinterlegt, fett, 16 px; erste Spalte (Datum) fett und linksbündig, übrige Spalten zentriert; Zeilen abwechselnd weiß und grau (`#eeeeee`).
 - **AK5:** Offene Positionen sind in Rot `#bb0000` hervorgehoben.
-- **AK6:** Jeder **MPO-Link** führt direkt auf den betreffenden Event-Tag und die Position im MPO (`/mpo/rpt/mpoevent/{Event}?day={Event-Tag}&shiftlink={Position}&row={Position}`) und öffnet in einem neuen Fenster.
+- **AK6:** Jeder **MPO-Link** führt direkt auf den betreffenden Event-Tag und die Position im MPO (`/mpo/rpt/mpoevent/{Event}?day={Event-Tag}&row={Position}`) und öffnet in einem neuen Fenster. Das MPO scrollt dabei zur Position und markiert sie. (Mit zusätzlichem `shiftlink` markiert es nur, ohne zu scrollen.)
 
 ### US-A7: Texte und Kontaktdaten pflegen
 
@@ -301,11 +301,11 @@ Begründung: Der KTW-Support plant ganze Wochen (Mittwoch 18:00 bis Mittwoch 18:
   | Lenker\*in | Besetzung der ersten Position (Lenker\*in) |
   | SAN1 | Besetzung der zweiten Position |
   | SAN2 | Besetzung der dritten Position |
-  | Anmerkung | Beschreibung, die an einer Personen-Position des Fahrzeugs hinterlegt ist (leer, wenn keine) |
-  | MPO Link | Link „MPO Link“ auf das Fahrzeug (US-A6 AK6) |
+  | Anmerkung | Beschreibung, die an einer Personen-Position des Fahrzeugs hinterlegt ist (leer, wenn keine). **Nur**, wenn mindestens eine Zeile der Mail eine Anmerkung hat, auch nach dem Entfernen von Zeilen (US-A4). |
 
-- **AK2:** Besetzte Positionen zeigen „Vorname Nachname (Dienstnummer)“, offene Positionen ein rotes „Offen“.
+- **AK2:** Besetzte Positionen zeigen „Vorname Nachname (Dienstnummer)“, offene Positionen einen roten Link „SEF offen“, „SAN1 offen“ bzw. „SAN2 offen“ direkt auf diese Position (US-A6 AK6). Eine eigene Spalte für den MPO-Link gibt es nicht.
 - **AK3:** Einleitung, Kontakt und Unterschrift nach Anhang B bzw. US-K2. Fußzeile mit Berechtigung **SAN2**.
+- **AK4:** Datum und Dienstzeit stehen jeweils in einer Zeile und werden nicht umbrochen.
 
 ---
 
@@ -337,9 +337,9 @@ Für jede Zelle (Tag/Nacht × Rettungsmittel) gilt die erste zutreffende Zeile:
 |---|---|
 | Kein Dienst vorhanden, Zeile **Tag** | ✔️ (hauptberuflich abgedeckt) |
 | Kein Dienst vorhanden, Zeile **Nacht** | „Ganzes Team“ mit kleinem Zusatz „(auf Anfrage)“, ohne Link |
-| Alle 3 Positionen offen | Link „Ganzes Team“ |
+| Alle 3 Positionen offen | Link „Ganzes Team“ auf das Fahrzeug |
 | Keine Position offen | ✔️ |
-| 1–2 Positionen offen | Die offenen Funktionen rot und verlinkt, bei zwei mit „&“ verbunden; darunter klein „mit …“ und die Namen der bereits eingeteilten Personen |
+| 1–2 Positionen offen | Die offenen Funktionen rot, jede mit Link auf ihre Position (US-A6 AK6), bei zwei mit „&“ dazwischen (nicht Teil der Links); darunter klein „mit …“ und die Namen der bereits eingeteilten Personen |
 
 - **AK1:** Anzeigenamen der Funktionen: `RTW-NAW F` → „Lenker“, `NFR 1` → „NFR1“, `SAN 1` → „NFR2 / SAN1“; andere Funktionen mit ihrem Namen.
 - **AK2:** **RKL1** gilt am **Samstag im Tagdienst** immer als besetzt (✔️). Begründung: Dieser Dienst wird hauptberuflich besetzt.

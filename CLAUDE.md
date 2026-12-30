@@ -15,6 +15,7 @@ It is a port of `WochenmailController` from the Laravel app `wrkdpl` (https://gi
 - Runs inside the logged-in MPO page (`@grant none`) and calls the portal APIs with `fetch` and the browser session. There is no login, token or cookie handling of its own. 401 or a redirect into Keycloak is reported as an expired session.
 - Adds a "Wochenmail" entry by cloning an existing menu `<li>`: in the MPO after "Kalenderabo" in the "Dienste" menu, in the RPT as the last item of the "Planung" menu. A MutationObserver re-adds it, because MPO and RPT are Angular apps that re-render the menu.
 - Dialog: Bereich (ktw/nfr/amb/ambna), Von (default tomorrow), Bis (default Von + 8 days, AMB-NA + 28 days via `TYPES.days`, exclusive, moves along with Von; reset to the default when the Bereich changes). The preview is an `iframe` (`srcdoc`). Double-clicking the date cell removes a row. The copy button writes `text/html` to the clipboard, so all mail styles are inline on purpose: Outlook drops `<style>` blocks.
+- Links to a position use `positionLink()` with `day` and `row` only: the MPO then scrolls to the position and marks it. With an extra `shiftlink` it only marks it.
 - All times are handled in `Europe/Vienna` (helpers `vienna()` and `viennaDate()`), independent of the browser's time zone.
 
 ## Portal APIs used
@@ -38,11 +39,13 @@ The full requirements (user stories with acceptance criteria, German) are in `do
   - Non-RKK vehicles starting 05:00–12:00 are dropped, on weekends and holidays as well.
   - RKK vehicles are exempt from the weekday day-shift rule above.
   - Only rows with 1–2 open positions appear.
-  - Columns Lenker*in / SAN1 / SAN2 = positions 1 / 2 / 3.
+  - Columns Lenker*in / SAN1 / SAN2 = positions 1 / 2 / 3. Open ones are links to that position ("SEF offen", "SAN1 offen", "SAN2 offen"); there is no MPO Link column.
+  - Column Anmerkung is removed when no row has a remark (`dropEmptyRemarks()`, also after deleting rows).
 - **NFR:**
   - Grid per day with rows Tag and Nacht and columns RKL1, RKL2, RKL3, RKS1, RKS2, RKP1, RKF1, RKI1.
   - Name suffixes such as `-N` / `-T` are normalized.
   - RKL1 Saturday day shifts count as filled.
+  - Each open position links to itself; "Ganzes Team" links to the vehicle's last position.
   - The NAW position `NA` (emergency doctor) is not staffed via the mail and never counts as open (`FOREIGN_POSITIONS`).
 - **Signature (duty leaders):**
   - Reference time is Von at 18:00. Take the support-event day covering the reference.
